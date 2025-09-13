@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Derrote o Big Sid - Equilibrado</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #fbc2eb, #a6c1ee, #fcd3d3, #ffa3b1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  text-align: center;
+  color: #fff;
+}
+
+#drag-message {
+  width: 100%;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 8px #000;
+  margin: 10px 0;
+}
+
+h1 {
+  font-size: 1.8em;
+  margin: 5px 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 10px #fff;
+}
+
+.card {
+  width: 90%;
+  max-width: 380px;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  padding: 15px;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.life-container {
+  width: 90%;
+  height: 28px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.life-bar {
+  height: 100%;
+  width: 100%;
+  transition: width 0.25s;
+}
+
+#sid-life-bar {
+  background: linear-gradient(90deg, #ff9ad3, #ff5fa1);
+  border: 2px solid #ff6ba1;
+  box-shadow: 0 0 10px #ff6ba1aa;
+}
+
+#player-life-bar {
+  background: linear-gradient(90deg, #6ec1ff, #2196f3);
+  border: 2px solid #2196f3;
+  box-shadow: 0 0 10px #2196f3aa;
+}
+
+#sid-img {
+  width: 100%;
+  max-width: 350px;
+  height: auto;
+  margin-bottom: 15px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  transition: transform 0.1s, filter 0.2s;
+}
+
+button {
+  width: 80%;
+  max-width: 300px;
+  padding: 14px;
+  font-size: 1.2em;
+  font-weight: bold;
+  border: none;
+  border-radius: 50px;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.4);
+  transition: transform 0.15s, background 0.3s;
+  margin: 10px 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus { outline: none; }
+
+#attack-btn {
+  background: linear-gradient(135deg, #ff7eb3, #ff3c7e);
+  animation: pulse 1.5s infinite;
+}
+
+#attack-btn:active { transform: scale(0.95); }
+
+#special-btn {
+  background: linear-gradient(135deg, #ffd54f, #ffb300);
+  position: relative;
+  overflow: hidden;
+}
+
+#special-btn:disabled { background: gray; cursor: not-allowed; }
+
+#special-cooldown {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  background: rgba(0,0,0,0.3);
+  border-radius: 50px;
+  transition: width 0.1s linear;
+}
+
+#restart-btn, #reward-btn { display: none; background: linear-gradient(135deg, #6ec1ff, #2196f3); }
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 10px #ff3c7e; }
+  50% { box-shadow: 0 0 25px #ff7eb3; }
+  100% { box-shadow: 0 0 10px #ff3c7e; }
+}
+
+#message {
+  margin-top: 10px;
+  font-size: 1.2em;
+  font-weight: bold;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  text-shadow: 0 0 10px #fff;
+}
+
+#message.show { opacity: 1; transform: scale(1); }
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.8;
+  animation: particleAnim 0.5s forwards;
+}
+
+@keyframes particleAnim {
+  0% { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+@keyframes shake {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(5px,0); }
+  50% { transform: translate(-5px,0); }
+  75% { transform: translate(5px,0); }
+  100% { transform: translate(0,0); }
+}
+
+.shake { animation: shake 0.3s; }
+
+</style>
+</head>
+<body>
+
+<div id="drag-message">⬇️ Arraste para baixo ⬇️</div>
+<h1>Derrote o Big Sid!</h1>
+
+<div class="card" id="card">
+  <div class="life-container">
+    <div id="sid-life-bar" class="life-bar"></div>
+  </div>
+  <img id="sid-img" src="https://i.postimg.cc/bwvwCFsy/16-Sem-T-tulo-20250913120939.png" alt="Big Sid">
+  <div class="life-container">
+    <div id="player-life-bar" class="life-bar"></div>
+  </div>
+
+  <button id="attack-btn">⚔️ Atacar!</button>
+  <button id="special-btn">✨ Ataque Especial
+    <div id="special-cooldown"></div>
+  </button>
+  <button id="restart-btn">🔄 Tentar Novamente</button>
+  <button id="reward-btn">🎁 Prêmio Surpresa</button>
+  <div id="message"></div>
+</div>
+
+<script>
+const MAX_SID_LIFE = 400;
+const MAX_PLAYER_LIFE = 180;
+let sidLife, playerLife, sidAttackInterval, specialCooldown, cooldownProgressInterval;
+
+const sidLifeBar = document.getElementById('sid-life-bar');
+const playerLifeBar = document.getElementById('player-life-bar');
+const sidImg = document.getElementById('sid-img');
+const message = document.getElementById('message');
+const attackBtn = document.getElementById('attack-btn');
+const specialBtn = document.getElementById('special-btn');
+const restartBtn = document.getElementById('restart-btn');
+const rewardBtn = document.getElementById('reward-btn');
+const card = document.getElementById('card');
+const specialCooldownBar = document.getElementById('special-cooldown');
+
+function startGame(){
+  sidLife = MAX_SID_LIFE;
+  playerLife = MAX_PLAYER_LIFE;
+  specialCooldown = false;
+  updateLifeBars();
+  message.classList.remove('show');
+  restartBtn.style.display = 'none';
+  rewardBtn.style.display = 'none';
+  attackBtn.disabled = false;
+  specialBtn.disabled = false;
+  specialCooldownBar.style.width='0%';
+  sidAttackInterval = setInterval(sidAttack, 1000);
+}
+
+function updateLifeBars(){
+  sidLifeBar.style.width = (sidLife/MAX_SID_LIFE*100)+'%';
+  playerLifeBar.style.width = (playerLife/MAX_PLAYER_LIFE*100)+'%';
+}
+
+function createParticle(color){
+  const p = document.createElement('div');
+  p.className='particle';
+  p.style.width=p.style.height=Math.random()*10+5+'px';
+  p.style.background=color;
+  p.style.left=Math.random()*card.offsetWidth+'px';
+  p.style.top=Math.random()*card.offsetHeight+'px';
+  p.style.setProperty('--dx',(Math.random()-0.5)*25+'px');
+  p.style.setProperty('--dy',(Math.random()-0.5)*25+'px');
+  card.appendChild(p);
+  setTimeout(()=>card.removeChild(p),500);
+}
+
+// Ataque normal do jogador (meio termo)
+function playerAttack(){
+  if(sidLife<=0||playerLife<=0) return;
+  let damage = Math.floor(Math.random()*12)+8; // equilibrado
+  if(Math.random()<0.15) damage = Math.floor(damage*1.5);
+  sidLife -= damage;
+  if(sidLife<0) sidLife=0;
+  updateLifeBars();
+  sidImg.style.transform='scale(0.95)';
+  sidImg.style.filter='brightness(1.5)';
+  createParticle('#ff9ad3');
+  setTimeout(()=>{sidImg.style.transform='scale(1)'; sidImg.style.filter='brightness(1)';},150);
+  if(Math.random()<0.25) immediateCounter();
+  if(sidLife===0) endGame('win');
+}
+
+// Ataque especial do jogador (meio termo)
+function playerSpecial(){
+  if(specialCooldown) return;
+  specialCooldown = true;
+  specialBtn.disabled = true;
+  
+  let damage = Math.floor(Math.random()*35)+45; // equilibrado
+  if(Math.random()<0.15) damage = Math.floor(damage*1.8);
+  sidLife -= damage;
+  if(sidLife<0) sidLife=0;
+  updateLifeBars();
+  
+  sidImg.style.transform='scale(0.88)';
+  sidImg.style.filter='brightness(2)';
+  createParticle('#ffb3ff');
+  setTimeout(()=>{sidImg.style.transform='scale(1)'; sidImg.style.filter='brightness(1)';},200);
+  if(sidLife===0) endGame('win');
+
+  let cooldownTime = Math.floor(3000 + (MAX_PLAYER_LIFE-playerLife)/MAX_PLAYER_LIFE * 2000);
+  specialCooldownBar.style.width='0%';
+  let start = Date.now();
+  cooldownProgressInterval = setInterval(()=>{
+    let elapsed = Date.now()-start;
+    specialCooldownBar.style.width = Math.min((elapsed/cooldownTime*100),100)+'%';
+    if(elapsed>=cooldownTime){
+      clearInterval(cooldownProgressInterval);
+      specialCooldown = false;
+      specialBtn.disabled = false;
+    }
+  },50);
+}
+
+function immediateCounter(){
+  let damage = Math.floor(Math.random()*15)+12;
+  playerLife -= damage;
+  if(playerLife<0) playerLife=0;
+  updateLifeBars();
+  createParticle('#6ec1ff');
+  if(playerLife===0) endGame('lose');
+}
+
+function sidAttack(){
+  if(sidLife<=0||playerLife<=0) return;
+  let damage = Math.floor(Math.random()*12)+10;
+  if(Math.random()<0.25){
+    damage += 25;
+    message.textContent = '💥 Big Sid usou ataque especial!';
+    message.classList.add('show');
+    card.classList.add('shake');
+    setTimeout(()=>{message.classList.remove('show'); card.classList.remove('shake');}, 300);
+  }
+  playerLife -= damage;
+  if(playerLife<0) playerLife=0;
+  updateLifeBars();
+  createParticle('#6ec1ff');
+  if(playerLife===0) endGame('lose');
+}
+
+function endGame(result){
+  attackBtn.disabled = true;
+  specialBtn.disabled = true;
+  restartBtn.style.display = 'block';
+  rewardBtn.style.display = result==='win' ? 'block' : 'none';
+  clearInterval(sidAttackInterval);
+  clearInterval(cooldownProgressInterval);
+  specialCooldownBar.style.width='0%';
+  message.textContent = result==='win' ? '🎉 Você derrotou o Big Sid! 🎉' : '😈 O Big Sid venceu! Tente de novo!';
+  message.classList.add('show');
+}
+
+attackBtn.addEventListener('click', playerAttack);
+specialBtn.addEventListener('click', playerSpecial);
+restartBtn.addEventListener('click', startGame);
+rewardBtn.addEventListener('click', ()=>{window.location.href='https://iplogger.com/2oWiJ2';});
+
+startGame();
+</script>
+</body>
+</html>
